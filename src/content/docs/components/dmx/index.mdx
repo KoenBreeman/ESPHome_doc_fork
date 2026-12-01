@@ -13,6 +13,7 @@ The DMX component provides DMX512 input and output support for ESP32 devices.
 - Multiple independent RX sensors
 - DMX dimmer, RGB and RGBW light outputs
 - DMX output Number entities
+- DMX float outputs for lights, fans and other components
 
 ## Hardware requirements
 
@@ -207,7 +208,7 @@ a loss of DMX input.
 In TX mode, the component transmits DMX frames at the configured
 `tx_interval`.
 
-Configure at least one DMX Number or Light entity to provide output
+Configure at least one DMX Number, Light or Output to provide output
 channel values.
 
 Channels without a configured output entity are transmitted with a
@@ -282,12 +283,66 @@ The following light types are supported:
 
 `first_channel` specifies the first DMX channel used by the light. RGB and RGBW lights use consecutive channels starting at that address.
 
+## DMX output
+
+The `dmx` output platform writes one DMX channel as a [float output](/components/output/#config-output). It can be used by every component that accepts a float output, for example `monochromatic` and `cwww` lights, `speed` fans, or the `output.set_level` action.
+
+The hub must be in `tx` mode. The configuration is rejected if the hub is in `rx` mode.
+
+```yaml
+output:
+  - platform: dmx
+    id: dmx_out
+    dmx_id: dmx_bus
+    channel: 30
+```
+
+| Option | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| `id` | ID | Yes | — | ID of the output |
+| `dmx_id` | ID | No | Only hub | ID of the DMX bus. Only needed if more than one `dmx:` hub is configured |
+| `channel` | integer | Yes | — | DMX channel, from 1 to 512 |
+
+All options of a [float output](/components/output/#config-output) are available as well: `min_power`, `max_power`, `zero_means_zero`, `inverted` and `power_supply`.
+
+The level (0.0 to 1.0) is rounded to one DMX value from 0 to 255. For example, a level of 50% results in 128. Values outside the range are limited. Two outputs on the same channel of one hub are rejected. Overlaps with DMX light or Number channels are not checked.
+
+### Example: cold white and warm white light
+
+This example uses channel 1 for cold white and channel 2 for warm white:
+
+```yaml
+dmx:
+  id: dmx_bus
+  mode: tx
+  tx_pin: GPIOXX
+  rx_pin: GPIOXX
+
+output:
+  - platform: dmx
+    id: dmx_cold
+    channel: 1
+  - platform: dmx
+    id: dmx_warm
+    channel: 2
+
+light:
+  - platform: cwww
+    name: "DMX CWWW"
+    cold_white: dmx_cold
+    warm_white: dmx_warm
+    cold_white_color_temperature: 6500 K
+    warm_white_color_temperature: 2700 K
+```
+
+Replace `GPIOXX` with the UART pins connected to your RS485 transceiver.
+
 ## Operating modes
 
 The DMX component supports two mutually exclusive operating modes:
 
 - **RX mode:** Receives DMX512 data and makes channel values available through ESPHome sensors.
-- **TX mode:** Transmits DMX512 frames at the configured interval. Output values can be controlled using ESPHome Number and Light entities.
+- **TX mode:** Transmits DMX512 frames at the configured interval. Output values can be controlled using ESPHome Number and Light entities and DMX outputs.
 
 Only one mode can be active at a time.
 
