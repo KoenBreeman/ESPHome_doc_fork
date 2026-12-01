@@ -285,7 +285,9 @@ The following light types are supported:
 
 ## DMX output
 
-The `dmx` output platform writes one DMX channel as a [float output](/components/output/#config-output). It can be used by every component that accepts a float output, for example `monochromatic` and `cwww` lights, `speed` fans, or the `output.set_level` action.
+The `dmx` output platform writes one DMX channel as a [float output](/components/output/#config-output). It can be used
+by every component that accepts a float output, for example `monochromatic` and `cwww` lights, `speed` fans, or the
+`output.set_level` action.
 
 The hub must be in `tx` mode. The configuration is rejected if the hub is in `rx` mode.
 
@@ -303,9 +305,12 @@ output:
 | `dmx_id` | ID | No | Only hub | ID of the DMX bus. Only needed if more than one `dmx:` hub is configured |
 | `channel` | integer | Yes | — | DMX channel, from 1 to 512 |
 
-All options of a [float output](/components/output/#config-output) are available as well: `min_power`, `max_power`, `zero_means_zero`, `inverted` and `power_supply`.
+All options of a [float output](/components/output/#config-output) are available as well: `min_power`, `max_power`,
+`zero_means_zero`, `inverted` and `power_supply`.
 
-The level (0.0 to 1.0) is rounded to one DMX value from 0 to 255. For example, a level of 50% results in 128. Values outside the range are limited. Two outputs on the same channel of one hub are rejected. Overlaps with DMX light or Number channels are not checked.
+The level (0.0 to 1.0) is rounded to one DMX value from 0 to 255. For example, a level of 50% results in 128. Values
+outside the range are limited. Two outputs on the same channel of one hub are rejected. Overlaps with DMX light or
+Number channels are not checked.
 
 ### Example: cold white and warm white light
 
